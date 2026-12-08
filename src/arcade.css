@@ -26,22 +26,21 @@ h3 {font-family:"Audiowide",sans-serif;font-size:clamp(19px,1.7vw,26px)}
 .project-card {box-shadow:3px 3px #302840;transition:transform .2s,border-color .2s}
 .project-card:hover {transform:translateY(-4px);border-color:#ff77ad}
 .project-stack {color:#76e8ef}
-.arcade-title {position:relative;width:fit-content;margin-top:24px}
-.arcade-trail {position:relative;height:56px;overflow:hidden;pointer-events:none}
-.arcade-title .arcade-trail {position:absolute;bottom:100%;width:100%;height:52px}
+.mario-name {position:relative;width:fit-content;max-width:100%;margin-top:38px}
+.name-letter {display:inline-block}
+.mario-jumper {position:absolute;bottom:calc(100% - 10px);left:0;width:clamp(24px,3vw,42px);height:clamp(24px,3vw,42px);pointer-events:none;z-index:2}
+.mario-jumper img {width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.ladder-scene {position:relative;padding:0 0 24px 52px}
+.ladder-scene h2 {display:grid;gap:6px}
+.dk-ladder {position:absolute;top:0;bottom:0;left:4px;width:24px;border-left:4px solid #76e8ef;border-right:4px solid #76e8ef;background:repeating-linear-gradient(to top,transparent 0 12px,#76e8ef 12px 16px,transparent 16px 22px)}
+.dk-girder {position:absolute;left:0;bottom:0;width:100%;height:12px;border-block:3px solid #ff77ad;background:repeating-linear-gradient(45deg,transparent 0 10px,#ff77ad 10px 13px,transparent 13px 22px);transform:rotate(-1deg)}
+.pacman-heading {position:relative;display:flex;align-items:center;gap:10px;width:fit-content;margin-bottom:28px}
+.pacman-approach {width:clamp(28px,4vw,52px);height:clamp(28px,4vw,52px);flex:none;object-fit:contain;image-rendering:pixelated;pointer-events:none;scale:-1 1}
+.pacman-heading h2 {margin:0}
 .arcade-sprite {display:inline-block;flex:none;width:64px;height:64px;background-image:url('/assets/arcade-sprites.png');background-size:300% 200%;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
-.sprite-mario {background-position:0 0}
 .arcade-sprite {mix-blend-mode:screen;mask-image:radial-gradient(ellipse,black 48%,transparent 74%)}
-.sprite-pacman {background-position:50% 0}
-.sprite-kong {background-position:100% 0}
 .sprite-coin {background-position:0 100%}
-.sprite-ghost {background-position:50% 100%}
 .sprite-star {background-position:100% 100%}
-.arcade-traveller,.arcade-chaser {position:absolute;left:0;bottom:0;width:64px;animation:arcade-run 14s linear infinite}
-.arcade-chaser {animation-delay:-2s}
-.arcade-traveller .sprite-mario {animation:arcade-hop .5s steps(2,end) infinite}
-.trail-pacman {border-bottom:2px dotted #ffce5455;margin-bottom:24px}
-.kong-bounce {animation:arcade-hop 1.5s steps(2,end) infinite;width:90px;height:90px}
 .skill-slots {max-width:720px;margin:44px auto 0;padding:22px;border:2px solid var(--amber);background:#252033;box-shadow:6px 6px #6d3b70}
 .slots-heading {display:flex;align-items:center;justify-content:center;gap:12px}
 .slots-heading .arcade-sprite {width:44px;height:44px}
@@ -54,15 +53,12 @@ h3 {font-family:"Audiowide",sans-serif;font-size:clamp(19px,1.7vw,26px)}
 .slots-controls button {flex:none;padding:12px 16px;border:1px solid #fff0af;background:#ffce54;color:#161021;box-shadow:3px 3px #ad653b}
 .slots-controls button:disabled {opacity:.65;cursor:wait}
 .motion-toggle {position:fixed;bottom:12px;left:12px;z-index:10;padding:7px 10px;border:1px solid #74637b;background:#181422ed;font-size:11px;color:var(--muted)}
-@keyframes arcade-run {from {left:-70px} to {left:100%}}
-@keyframes arcade-hop {50% {transform:translateY(-5px)}}
 @keyframes reel-jitter {50% {transform:translateY(3px);opacity:.6}}
 .arcade-paused *,.arcade-paused *::after {animation-play-state:paused!important}
 @media(max-width:760px) {
   .desktop h1 {font-size:clamp(30px,9vw,68px)}
   .desktop-identity .portrait-screen {order:0}
   .desktop-role,.desktop h1 {order:initial}
-  .desktop-identity .arcade-title {order:initial}
   .desktop-identity {max-width:100%;gap:12px}
   .desktop {gap:24px;padding-top:28px}
   .desktop-actions {gap:10px;font-size:12px}
@@ -71,11 +67,11 @@ h3 {font-family:"Audiowide",sans-serif;font-size:clamp(19px,1.7vw,26px)}
   .slots-controls {align-items:stretch;flex-direction:column}
   .skill-slots {padding:16px}
   .slot-reels span {padding:20px 0}
-  .kong-bounce {width:64px;height:64px}
+  .ladder-scene {padding-left:38px}
+  .dk-ladder {width:20px}
 }
 @media(prefers-reduced-motion:reduce) {
-  .arcade-traveller,.arcade-chaser {left:15%;animation:none}
-  .arcade-chaser {left:40%}
+  .mario-jumper {display:none}
   .motion-toggle {display:none}
   .is-spinning span {animation:none}
 }

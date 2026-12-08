@@ -4,10 +4,124 @@ export function Sprite({ character, className = '' }) {
   return <span className={`arcade-sprite sprite-${character} ${className}`} aria-hidden="true" />
 }
 
-export function ArcadeTrail({ character = 'pacman' }) {
-  return <div className={`arcade-trail trail-${character}`} aria-hidden="true">
-    <span className="arcade-traveller"><Sprite character={character} /></span>
-    {character === 'pacman' && <span className="arcade-chaser"><Sprite character="ghost" /></span>}
+// Measure once per entry or resize. Animation frames run in the browser, outside React.
+function useArcadeScene(sceneRef, createAnimations) {
+  useEffect(() => {
+    const scene = sceneRef.current
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let animations = []
+    let visible = false
+    let started = false
+    let disposed = false
+
+    function start() {
+      if (!visible || disposed || started || document.querySelector('.boot') || reduced.matches) return
+      started = true
+      animations = createAnimations(scene)
+      syncPause()
+    }
+    function syncPause() {
+      const paused = document.documentElement.classList.contains('arcade-paused')
+      animations.filter(animation => animation.playState !== 'finished').forEach(animation => paused ? animation.pause() : animation.play())
+    }
+    const intersection = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      start()
+    }, { threshold: 0.6 })
+    const bootObserver = new MutationObserver(start)
+    const pauseObserver = new MutationObserver(syncPause)
+    const resize = new ResizeObserver(() => {
+      if (!started) return
+      animations.forEach(animation => animation.cancel())
+      animations = []
+      started = false
+      start()
+    })
+    intersection.observe(scene)
+    resize.observe(scene)
+    bootObserver.observe(document.querySelector('.app-shell'), { childList: true })
+    pauseObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    document.fonts.ready.then(() => { if (!disposed) start() })
+    return () => {
+      disposed = true
+      animations.forEach(animation => animation.cancel())
+      intersection.disconnect()
+      bootObserver.disconnect()
+      pauseObserver.disconnect()
+      resize.disconnect()
+    }
+  }, [sceneRef, createAnimations])
+}
+
+function animateMario(scene) {
+  const letters = [...scene.querySelectorAll('.name-letter')].filter(letter => letter.textContent.trim())
+  const sprite = scene.querySelector('.mario-jumper')
+  const bounds = scene.getBoundingClientRect()
+  const size = sprite.getBoundingClientRect().width
+  const positions = letters.map(letter => {
+    const box = letter.getBoundingClientRect()
+    return box.left - bounds.left + (box.width - size) / 2
+  })
+  const frames = [{ transform: `translate(${positions[0]}px, 0)`, opacity: 1 }]
+  positions.slice(1).forEach((position, index) => {
+    frames.push(
+      { transform: `translate(${(positions[index] + position) / 2}px, -46px)`, opacity: 1 },
+      { transform: `translate(${position}px, 0)`, opacity: 1 },
+    )
+  })
+  const last = positions.at(-1)
+  frames.push(
+    { transform: `translate(${last + size}px, -55px)`, opacity: 1 },
+    { transform: `translate(${last + size * 1.3}px, 60px)`, opacity: 1 },
+    { transform: `translate(${last + size * 1.3}px, 150px)`, opacity: 0 },
+  )
+  return [sprite.animate(frames, { duration: 6500, delay: 550, easing: 'linear', fill: 'both' })]
+}
+
+export function MarioName() {
+  const scene = useRef(null)
+  useArcadeScene(scene, animateMario)
+  return <div className="mario-name" ref={scene}>
+    <span className="mario-jumper" aria-hidden="true"><img src="/assets/mario-jump.png" alt="" /></span>
+    <h1 id="desktop-title" aria-label="Rayhan Sayed">{[...'Rayhan Sayed'].map((letter, index) =>
+      <span className="name-letter" aria-hidden="true" key={index}>{letter === ' ' ? '\u00a0' : letter}</span>
+    )}</h1>
+  </div>
+}
+
+function animateLadder(scene) {
+  return [...scene.querySelectorAll('.ladder-word')].map((word, index) =>
+    word.animate([
+      { opacity: 0, transform: 'translateY(35px)' },
+      { opacity: 1, transform: 'translateY(0)' },
+    ], { duration: 700, delay: 200 + index * 650, easing: 'steps(10, end)', fill: 'both' })
+  )
+}
+
+export function LadderHeading() {
+  const scene = useRef(null)
+  useArcadeScene(scene, animateLadder)
+  return <div className="ladder-scene" ref={scene}>
+    <div className="dk-ladder" aria-hidden="true" />
+    <h2><span className="ladder-word">Selected</span><span className="ladder-word">projects</span></h2>
+    <span className="dk-girder" aria-hidden="true" />
+  </div>
+}
+
+function animatePacman(scene) {
+  return [scene.querySelector('.pacman-approach').animate([
+    { transform: 'translateX(-105px)', opacity: 0 },
+    { transform: 'translateX(-90px)', opacity: 1, offset: 0.1 },
+    { transform: 'translateX(0)', opacity: 1 },
+  ], { duration: 1800, easing: 'steps(24, end)', fill: 'both' })]
+}
+
+export function PacmanHeading() {
+  const scene = useRef(null)
+  useArcadeScene(scene, animatePacman)
+  return <div className="pacman-heading" ref={scene}>
+    <img className="pacman-approach" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
+    <h2>The toolkit</h2>
   </div>
 }
 
