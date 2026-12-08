@@ -109,19 +109,27 @@ export function LadderHeading() {
 }
 
 function animatePacman(scene) {
-  return [scene.querySelector('.pacman-approach').animate([
-    { transform: 'translateX(-105px)', opacity: 0 },
-    { transform: 'translateX(-90px)', opacity: 1, offset: 0.1 },
-    { transform: 'translateX(0)', opacity: 1 },
-  ], { duration: 1800, easing: 'steps(24, end)', fill: 'both' })]
+  const stage = scene.getBoundingClientRect()
+  return [...scene.querySelectorAll('.pacman-approach')].map(sprite => {
+    const box = sprite.getBoundingClientRect()
+    const fromLeft = sprite.classList.contains('pacman-left')
+    const distance = fromLeft
+      ? stage.left - box.right - 24
+      : stage.right - box.left + 24
+    return sprite.animate([
+      { translate: `${distance}px 0` },
+      { translate: '0px 0px' },
+    ], { duration: 3200, easing: 'cubic-bezier(.16,.1,.28,1)', fill: 'both' })
+  })
 }
 
 export function PacmanHeading() {
   const scene = useRef(null)
   useArcadeScene(scene, animatePacman)
   return <div className="pacman-heading" ref={scene}>
-    <img className="pacman-approach" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
+    <img className="pacman-approach pacman-left" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
     <h2>The toolkit</h2>
+    <img className="pacman-approach pacman-right" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
   </div>
 }
 
