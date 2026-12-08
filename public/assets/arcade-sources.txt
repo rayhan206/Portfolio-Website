@@ -3,5 +3,7 @@ https://www.mariowiki.com/File:SMB_Small_Mario_Jumping_Sprite.png
 
 Pac-Man open-mouth sprite (Pac-Man, Namco):
 https://github.com/alexjamesmacpherson/pacman/blob/master/sprites/pacman/1.png
+Closed-mouth frame:
+https://github.com/alexjamesmacpherson/pacman/blob/master/sprites/pacman/2.png
 
 Sprites retain their respective owners' rights.

@@ -110,16 +110,24 @@ export function LadderHeading() {
 
 function animatePacman(scene) {
   const stage = scene.getBoundingClientRect()
-  return [...scene.querySelectorAll('.pacman-approach')].map(sprite => {
+  return [...scene.querySelectorAll('.pacman-approach')].flatMap(sprite => {
     const box = sprite.getBoundingClientRect()
     const fromLeft = sprite.classList.contains('pacman-left')
     const distance = fromLeft
       ? stage.left - box.right - 24
       : stage.right - box.left + 24
-    return sprite.animate([
+    const travel = sprite.animate([
       { translate: `${distance}px 0` },
       { translate: '0px 0px' },
     ], { duration: 3200, easing: 'cubic-bezier(.16,.1,.28,1)', fill: 'both' })
+    const chompTiming = { duration: 320, iterations: 10, easing: 'steps(2, end)', fill: 'both' }
+    const open = sprite.querySelector('.pacman-mouth-open').animate([
+      { opacity: 1 }, { opacity: 0 }, { opacity: 1 },
+    ], chompTiming)
+    const closed = sprite.querySelector('.pacman-mouth-closed').animate([
+      { opacity: 0 }, { opacity: 1 }, { opacity: 0 },
+    ], chompTiming)
+    return [travel, open, closed]
   })
 }
 
@@ -127,9 +135,15 @@ export function PacmanHeading() {
   const scene = useRef(null)
   useArcadeScene(scene, animatePacman)
   return <div className="pacman-heading" ref={scene}>
-    <img className="pacman-approach pacman-left" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
+    <span className="pacman-approach pacman-left" aria-hidden="true">
+      <img className="pacman-mouth-open" src="/assets/pacman-open.png" alt="" />
+      <img className="pacman-mouth-closed" src="/assets/pacman-closed.png" alt="" />
+    </span>
     <h2>The toolkit</h2>
-    <img className="pacman-approach pacman-right" src="/assets/pacman-open.png" alt="" aria-hidden="true" />
+    <span className="pacman-approach pacman-right" aria-hidden="true">
+      <img className="pacman-mouth-open" src="/assets/pacman-open.png" alt="" />
+      <img className="pacman-mouth-closed" src="/assets/pacman-closed.png" alt="" />
+    </span>
   </div>
 }
 

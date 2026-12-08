@@ -37,6 +37,9 @@ h3 {font-family:"Audiowide",sans-serif;font-size:clamp(19px,1.7vw,26px)}
 .pacman-heading {position:relative;display:flex;justify-content:center;align-items:center;gap:10px;width:calc(100% + 2 * var(--gutter));margin:0 calc(-1 * var(--gutter)) 28px;padding:20px var(--gutter);overflow:hidden}
 .pacman-approach {width:clamp(28px,4vw,52px);height:clamp(28px,4vw,52px);flex:none;object-fit:contain;image-rendering:pixelated;pointer-events:none}
 .pacman-left {scale:-1 1}
+.pacman-approach {position:relative}
+.pacman-approach img {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+.pacman-mouth-closed {opacity:0}
 .pacman-heading h2 {margin:0;white-space:nowrap}
 .arcade-sprite {display:inline-block;flex:none;width:64px;height:64px;background-image:url('/assets/arcade-sprites.png');background-size:300% 200%;background-repeat:no-repeat;image-rendering:pixelated;vertical-align:middle}
 .arcade-sprite {mix-blend-mode:screen;mask-image:radial-gradient(ellipse,black 48%,transparent 74%)}
