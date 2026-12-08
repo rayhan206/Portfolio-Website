@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { LiquidGlassButton } from './components/ui/liquid-glass-button'
+import { ArcadeTrail, SkillSlots, MotionToggle, Sprite } from './components/Arcade'
 
 const OBFUSCATED_EMAIL = 'moc.liamg@602s.nahyar'
 
@@ -108,6 +109,7 @@ function ProjectsShowcase() {
     <section className="projects" id="projects">
       <div className="projects-heading" data-reveal>
         <div><p className="section-label">Projects</p><h2>Selected projects</h2></div>
+        <Sprite character="kong" className="kong-bounce" />
         <p>Five systems. Built end to end.</p>
       </div>
 
@@ -183,9 +185,9 @@ function Desktop() {
   return (
     <section className="desktop" id="home" aria-labelledby="desktop-title">
       <div className="desktop-identity">
-        <div className="portrait-screen"><img src="/assets/rayhan-formal-blurred.png" alt="Rayhan Sayed wearing a black blazer" /></div>
+        <div className="portrait-screen"><img src="/assets/rayhan-formal.png" alt="Rayhan Sayed wearing a black blazer" /></div>
         <p className="desktop-role">AI engineer · Pune, India</p>
-        <h1 id="desktop-title">Rayhan Sayed</h1>
+        <div className="arcade-title"><ArcadeTrail character="mario" /><h1 id="desktop-title">Rayhan Sayed</h1></div>
         <p className="desktop-summary">AI engineer building intelligent systems, backed by strong DSA and full-stack foundations.</p>
         <div className="desktop-actions"><a href="#projects">See my work ↗</a><a href="#contact">Get in touch ↗</a></div>
         <small>Python · React · FastAPI · SQL · Machine Learning</small>
@@ -307,7 +309,7 @@ function Portfolio() {
 
     <ProjectsShowcase />
 
-    <section className="skills" id="skills"><h2 data-reveal>The toolkit</h2><div className="skills-grid">{skills.map(([title, copy]) => <div className="skill-group" key={title} data-reveal><span className="skill-mark" aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></div>)}</div><p className="core-subjects" data-reveal><strong>Core subjects</strong> · Data Structures &amp; Algorithms · Object-Oriented Programming · Database Management Systems</p></section>
+<section className="skills" id="skills"><ArcadeTrail /><h2 data-reveal>The toolkit</h2><div className="skills-grid">{skills.map(([title, copy]) => <div className="skill-group" key={title} data-reveal><span className="skill-mark" aria-hidden="true" /><h3>{title}</h3><p>{copy}</p></div>)}</div><p className="core-subjects" data-reveal><strong>Core subjects</strong> · Data Structures &amp; Algorithms · Object-Oriented Programming · Database Management Systems</p><SkillSlots /></section>
 
     <section className="achievements section-paper" id="achievements"><div className="achievements-heading" data-reveal><p className="section-label">Achievements &amp; Leadership</p><h2>more than the code.</h2></div><div className="achievement-list">{achievements.map(([title, meta, copy]) => <article className="achievement-row" key={title} data-reveal><span className="achievement-number" aria-hidden="true">◆</span><h3>{title}</h3><strong>{meta}</strong><p>{copy}</p></article>)}</div></section>
 
@@ -316,7 +318,7 @@ function Portfolio() {
 }
 
 function App() {
-  return <div className="app-shell"><NameIntro /><Portfolio /></div>
+  return <div className="app-shell"><NameIntro /><Portfolio /><MotionToggle /></div>
 }
 
 export default App
