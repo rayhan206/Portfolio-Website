@@ -5,7 +5,7 @@ export function Sprite({ character, className = '' }) {
 }
 
 // Measure once per entry or resize. Animation frames run in the browser, outside React.
-function useArcadeScene(sceneRef, createAnimations) {
+function useArcadeScene(sceneRef, createAnimations, replayOnEntry = false) {
   useEffect(() => {
     const scene = sceneRef.current
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -14,6 +14,11 @@ function useArcadeScene(sceneRef, createAnimations) {
     let started = false
     let disposed = false
 
+    function reset() {
+      animations.forEach(animation => animation.cancel())
+      animations = []
+      started = false
+    }
     function start() {
       if (!visible || disposed || started || document.querySelector('.boot') || reduced.matches) return
       started = true
@@ -25,16 +30,15 @@ function useArcadeScene(sceneRef, createAnimations) {
       animations.filter(animation => animation.playState !== 'finished').forEach(animation => paused ? animation.pause() : animation.play())
     }
     const intersection = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+      visible = entry.isIntersecting && entry.intersectionRatio >= 0.6
+      if (!entry.isIntersecting && replayOnEntry) reset()
       start()
-    }, { threshold: 0.6 })
+    }, { threshold: [0, 0.6] })
     const bootObserver = new MutationObserver(start)
     const pauseObserver = new MutationObserver(syncPause)
     const resize = new ResizeObserver(() => {
       if (!started) return
-      animations.forEach(animation => animation.cancel())
-      animations = []
-      started = false
+      reset()
       start()
     })
     intersection.observe(scene)
@@ -50,7 +54,7 @@ function useArcadeScene(sceneRef, createAnimations) {
       pauseObserver.disconnect()
       resize.disconnect()
     }
-  }, [sceneRef, createAnimations])
+  }, [sceneRef, createAnimations, replayOnEntry])
 }
 
 function animateMario(scene) {
@@ -80,7 +84,7 @@ function animateMario(scene) {
 
 export function MarioName() {
   const scene = useRef(null)
-  useArcadeScene(scene, animateMario)
+  useArcadeScene(scene, animateMario, true)
   return <div className="mario-name" ref={scene}>
     <span className="mario-jumper" aria-hidden="true"><img src="/assets/mario-jump.png" alt="" /></span>
     <h1 id="desktop-title" aria-label="Rayhan Sayed">{[...'Rayhan Sayed'].map((letter, index) =>
@@ -133,7 +137,7 @@ function animatePacman(scene) {
 
 export function PacmanHeading() {
   const scene = useRef(null)
-  useArcadeScene(scene, animatePacman)
+  useArcadeScene(scene, animatePacman, true)
   return <div className="pacman-heading" ref={scene}>
     <span className="pacman-approach pacman-left" aria-hidden="true">
       <img className="pacman-mouth-open" src="/assets/pacman-open.png" alt="" />
